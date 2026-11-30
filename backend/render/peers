@@ -1,0 +1,10 @@
+8081 game-service rankforge-luc-game.onrender.com
+8082 user-service rankforge-luc-user.onrender.com
+8083 auth-service rankforge-luc-auth.onrender.com
+8084 team-service rankforge-luc-team.onrender.com
+8085 tournament-service rankforge-luc-tournament.onrender.com
+8086 registration-service rankforge-luc-registration.onrender.com
+8087 match-service rankforge-luc-match.onrender.com
+8088 result-service rankforge-luc-result.onrender.com
+8089 ranking-service rankforge-luc-ranking.onrender.com
+8090 sanction-service rankforge-luc-sanction.onrender.com

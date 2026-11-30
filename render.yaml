@@ -16,6 +16,8 @@ services:
     dockerContext: ./backend
     envVars:
       - fromGroup: rankforge-signing
+      - key: RANKFORGE_CONFIG_VERSION
+        value: '2'
       - key: MODULE
         value: api-gateway
       - key: EUREKA_CLIENT_ENABLED
@@ -51,6 +53,8 @@ services:
     dockerContext: ./backend
     envVars:
       - fromGroup: rankforge-signing
+      - key: RANKFORGE_CONFIG_VERSION
+        value: '2'
       - key: MODULE
         value: game-service
       - key: EUREKA_CLIENT_ENABLED
@@ -78,6 +82,8 @@ services:
     dockerContext: ./backend
     envVars:
       - fromGroup: rankforge-signing
+      - key: RANKFORGE_CONFIG_VERSION
+        value: '2'
       - key: MODULE
         value: user-service
       - key: EUREKA_CLIENT_ENABLED
@@ -105,6 +111,8 @@ services:
     dockerContext: ./backend
     envVars:
       - fromGroup: rankforge-signing
+      - key: RANKFORGE_CONFIG_VERSION
+        value: '2'
       - key: MODULE
         value: auth-service
       - key: EUREKA_CLIENT_ENABLED
@@ -132,6 +140,8 @@ services:
     dockerContext: ./backend
     envVars:
       - fromGroup: rankforge-signing
+      - key: RANKFORGE_CONFIG_VERSION
+        value: '2'
       - key: MODULE
         value: team-service
       - key: EUREKA_CLIENT_ENABLED
@@ -159,6 +169,8 @@ services:
     dockerContext: ./backend
     envVars:
       - fromGroup: rankforge-signing
+      - key: RANKFORGE_CONFIG_VERSION
+        value: '2'
       - key: MODULE
         value: tournament-service
       - key: EUREKA_CLIENT_ENABLED
@@ -186,6 +198,8 @@ services:
     dockerContext: ./backend
     envVars:
       - fromGroup: rankforge-signing
+      - key: RANKFORGE_CONFIG_VERSION
+        value: '2'
       - key: MODULE
         value: registration-service
       - key: EUREKA_CLIENT_ENABLED
@@ -213,6 +227,8 @@ services:
     dockerContext: ./backend
     envVars:
       - fromGroup: rankforge-signing
+      - key: RANKFORGE_CONFIG_VERSION
+        value: '2'
       - key: MODULE
         value: match-service
       - key: EUREKA_CLIENT_ENABLED
@@ -240,6 +256,8 @@ services:
     dockerContext: ./backend
     envVars:
       - fromGroup: rankforge-signing
+      - key: RANKFORGE_CONFIG_VERSION
+        value: '2'
       - key: MODULE
         value: result-service
       - key: EUREKA_CLIENT_ENABLED
@@ -267,6 +285,8 @@ services:
     dockerContext: ./backend
     envVars:
       - fromGroup: rankforge-signing
+      - key: RANKFORGE_CONFIG_VERSION
+        value: '2'
       - key: MODULE
         value: ranking-service
       - key: EUREKA_CLIENT_ENABLED
@@ -294,6 +314,8 @@ services:
     dockerContext: ./backend
     envVars:
       - fromGroup: rankforge-signing
+      - key: RANKFORGE_CONFIG_VERSION
+        value: '2'
       - key: MODULE
         value: sanction-service
       - key: EUREKA_CLIENT_ENABLED

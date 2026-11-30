@@ -17,13 +17,13 @@ http://:$PORT {
 EOF
 if [[ "$MODULE" != api-gateway ]]; then
     cat >> "$conf" <<'EOF'
-    @unauthorized not header Proxy-Authorization {$MESH_SECRET}
+    @unauthorized not header X-RankForge-Service {$MESH_SECRET}
     respond @unauthorized 403
 EOF
 fi
 cat >> "$conf" <<'EOF'
     reverse_proxy 127.0.0.1:9090 {
-        header_up -Proxy-Authorization
+        header_up -X-RankForge-Service
     }
 }
 EOF
@@ -43,7 +43,7 @@ http://127.0.0.1:$num {
     bind 127.0.0.1
     reverse_proxy $upstream {
         header_up Host {upstream_hostport}
-        header_up Proxy-Authorization {\$MESH_SECRET}
+        header_up X-RankForge-Service {\$MESH_SECRET}
     }
 }
 EOF
