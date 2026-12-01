@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { iniciarSesion, normalizarRol } from "../services/authService.js";
 
@@ -7,16 +7,26 @@ export default function Login({ onLogin }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
+  const [esperando, setEsperando] = useState(false);
+  const solicitud = useRef(null);
+  useEffect(() => () => solicitud.current?.abort(), []);
 
   const navigate = useNavigate();
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (solicitud.current) return;
+    const control = new AbortController();
+    solicitud.current = control;
+    setEsperando(false);
     setError("");
     setCargando(true);
 
     try {
-      const respuesta = await iniciarSesion(email, password);
+      const respuesta = await iniciarSesion(email, password, {
+        signal: control.signal,
+        alEsperar: () => setEsperando(true),
+      });
 
       onLogin({
         token: respuesta.token,
@@ -26,12 +36,15 @@ export default function Login({ onLogin }) {
 
       navigate("/index.html");
     } catch (error) {
+        if (control.signal.aborted) return;
         if (error.status === 401) {
          setError("Correo electrónico o contraseña incorrectos.");
         } else {
          setError(error.message || "No se pudo iniciar sesión.");
         }
       } finally {
+         solicitud.current = null;
+         setEsperando(false);
          setCargando(false);
     }
   }
@@ -41,6 +54,7 @@ export default function Login({ onLogin }) {
       <div className="auth-card">
         <h1>Iniciar sesión</h1>
         <p>Bienvenido a RankForge</p>
+        {esperando && <p role="status">Esperando al servidor. El inicio de sesión se reintentará automáticamente.</p>}
 
         {error && (
           <div className="alert alert-danger" role="alert">

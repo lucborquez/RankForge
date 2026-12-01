@@ -1,13 +1,17 @@
 {
   "rewrites": [
     {
+      "source": "/backend/api/:path*",
+      "destination": "https://rankforge-luc-gateway.onrender.com/api/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
   ],
   "build": {
     "env": {
-      "VITE_API_URL": "https://rankforge-luc-gateway.onrender.com"
+      "VITE_API_URL": "/backend"
     }
   }
 }
