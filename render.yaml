@@ -175,6 +175,8 @@ services:
         value: '2'
       - key: MODULE
         value: tournament-service
+      - key: GAME_SERVICE_URL
+        value: http://127.0.0.1:8081
       - key: SPRING_PROFILES_ACTIVE
         value: render,local-admin
       - key: EUREKA_CLIENT_ENABLED
