@@ -57,6 +57,8 @@ services:
         value: '2'
       - key: MODULE
         value: game-service
+      - key: SPRING_PROFILES_ACTIVE
+        value: render,local-admin
       - key: EUREKA_CLIENT_ENABLED
         value: "false"
       - key: DB_HOST
@@ -173,6 +175,8 @@ services:
         value: '2'
       - key: MODULE
         value: tournament-service
+      - key: SPRING_PROFILES_ACTIVE
+        value: render,local-admin
       - key: EUREKA_CLIENT_ENABLED
         value: "false"
       - key: DB_HOST
