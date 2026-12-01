@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Confirmacion from "../components/Confirmacion.jsx";
 import { ApiError } from "../services/api.js";
+import { esperarServicio } from "../services/esperarServicio.js";
 import {
   cambiarEstadoTorneo,
   desactivarJuego,
@@ -51,6 +52,7 @@ function PanelAdministracion() {
   const [catalogo, setCatalogo] = useState(null);
   const [revision, setRevision] = useState(0);
   const [cargando, setCargando] = useState(true);
+  const [esperando, setEsperando] = useState(false);
   const [errorCarga, setErrorCarga] = useState("");
   const [mensaje, setMensaje] = useState(null);
   const [ocupado, setOcupado] = useState(false);
@@ -58,8 +60,9 @@ function PanelAdministracion() {
 
   useEffect(() => {
     const solicitud = new AbortController();
-    const signal = AbortSignal.any([solicitud.signal, AbortSignal.timeout(12000)]);
-    Promise.all([listarJuegosAdmin(signal), listarTorneos(signal)])
+    setEsperando(false);
+    const opciones = { signal: solicitud.signal, alEsperar: () => setEsperando(true) };
+    Promise.all([esperarServicio(listarJuegosAdmin, opciones), esperarServicio(listarTorneos, opciones)])
       .then(
         ([juegos, torneos]) => {
           if (!solicitud.signal.aborted) setCatalogo({ juegos, torneos });
@@ -116,9 +119,11 @@ function PanelAdministracion() {
   return (
     <main className="container py-4">
       <h1>Administración</h1>
-      <p className="text-muted">Panel local de juegos y torneos.</p>
+      <p className="text-muted">Panel de juegos y torneos.</p>
       {mensaje && <p role="alert" className={`alert alert-${mensaje.tipo}`}>{mensaje.texto}</p>}
-      {cargando && <p role="status">Cargando el catálogo…</p>}
+      {cargando && <p role="status">{esperando
+        ? "Esperando al servidor. El catálogo se volverá a consultar automáticamente."
+        : "Cargando el catálogo…"}</p>}
       {errorCarga && (
         <div className="alert alert-danger">
           <p role="alert">{errorCarga}</p>
