@@ -1,29 +1,12 @@
 import { request } from "./api.js";
+import { esperarServicio } from "./esperarServicio.js";
 
-// Iniciar sesión
-export async function iniciarSesion(email, password, { signal, alEsperar } = {}) {
-  const limite = Date.now() + 240000;
-  while (true) {
-    signal?.throwIfAborted();
-    const intento = AbortSignal.timeout(Math.min(30000, Math.max(1, limite - Date.now())));
-    try {
-      return await request("/api/auth/login", {
-        method: "POST",
-        json: { email, password },
-        signal: signal ? AbortSignal.any([signal, intento]) : intento,
-      });
-    } catch (error) {
-      signal?.throwIfAborted();
-      const temporal = intento.aborted || error.cause instanceof TypeError ||
-        [502, 503, 504].includes(error.status);
-      if (!temporal || !navigator.onLine) throw error;
-      if (Date.now() >= limite) {
-        throw new Error("El servicio de acceso sigue sin responder. Vuelve a intentarlo en unos minutos.");
-      }
-      alEsperar?.();
-      await new Promise(resolve => setTimeout(resolve, 5000));
-    }
-  }
+export function iniciarSesion(email, password, opciones) {
+  return esperarServicio(signal => request("/api/auth/login", {
+    method: "POST",
+    json: { email, password },
+    signal,
+  }), opciones);
 }
 
 // Registrar una nueva cuenta

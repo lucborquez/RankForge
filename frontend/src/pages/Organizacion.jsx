@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
 import { listarTorneos } from "../services/torneosService.js";
+import { esperarServicio } from "../services/esperarServicio.js";
 import { operaciones } from "../services/operacionesService.js";
 import ResultadosPartida from "../components/ResultadosPartida.jsx";
 import GestionSanciones from "../components/GestionSanciones.jsx";
@@ -16,6 +17,7 @@ export default function Organizacion({ servicio = operaciones, cargarTorneos = l
   const [mensaje, setMensaje] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [intento, setIntento] = useState(0);
+  const [esperando, setEsperando] = useState(false);
   const vacio = { participanteAId: "", participanteBId: "", ronda: "", fechaHora: "" };
   const [form, setForm] = useState(vacio);
   const [editando, setEditando] = useState(null);
@@ -23,16 +25,21 @@ export default function Organizacion({ servicio = operaciones, cargarTorneos = l
   useEffect(() => {
     if (!permitido) return;
     const c = new AbortController();
-    cargarTorneos(c.signal).then((lista) => { if (!c.signal.aborted) setTorneos(lista); })
+    esperarServicio(cargarTorneos, { signal: c.signal }).then((lista) => { if (!c.signal.aborted) setTorneos(lista); })
       .catch((e) => { if (!c.signal.aborted) setError(e.message); });
     return () => c.abort();
   }, [permitido, cargarTorneos, intento]);
   useEffect(() => {
     setDatos(null); setError(""); setMensaje(""); setEditando(null); setForm(vacio);
     setPartidaResultados(null);
+    setEsperando(false);
     if (!permitido || !torneoId) return;
     const c = new AbortController();
-    Promise.all([servicio.inscripciones.porTorneo(torneoId, { signal: c.signal }), servicio.partidas.porTorneo(torneoId, { signal: c.signal })])
+    const opciones = { signal: c.signal, alEsperar: () => setEsperando(true) };
+    Promise.all([
+      esperarServicio(signal => servicio.inscripciones.porTorneo(torneoId, { signal }), opciones),
+      esperarServicio(signal => servicio.partidas.porTorneo(torneoId, { signal }), opciones),
+    ])
       .then(([inscripciones, partidas]) => { if (!c.signal.aborted) setDatos({ torneoId, inscripciones, partidas }); })
       .catch((e) => { if (!c.signal.aborted) setError(e.message); });
     return () => c.abort();
@@ -65,7 +72,9 @@ export default function Organizacion({ servicio = operaciones, cargarTorneos = l
     </select>
     {error && <p role="alert">{error} <button onClick={() => setIntento((n) => n + 1)}>Reintentar</button></p>}
     {mensaje && <p role="status">{mensaje}</p>}
-    {torneoId && !actual && !error && <p role="status">Cargando operaciones…</p>}
+    {torneoId && !actual && !error && <p role="status">{esperando
+      ? "Esperando al servidor de inscripciones y partidas. La consulta se reintentará automáticamente."
+      : "Cargando operaciones…"}</p>}
     {actual && <>
       <section className="card p-4 mb-4"><h2>Inscripciones</h2>
         {actual.inscripciones.length === 0 ? <p>No hay inscripciones.</p> : <ul>{actual.inscripciones.map((i) => <li key={i.id}>#{i.id} · {i.tipoParticipante} #{i.equipoId ?? i.jugadorId} · {i.estado}
